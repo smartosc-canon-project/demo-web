@@ -69,12 +69,12 @@ function renderOrders(orders: Order[]): void {
       const canPay = o.status === "Pending";
       const canCancel = o.status === "Pending" || o.status === "Paid";
       return `<article class="card">
-        <h3>${o.id.slice(0, 8)} · <span class="status ${o.status.toLowerCase()}">${o.status}</span></h3>
-        <p>${dateTime(o.createdAt)} · ${lines}</p>
+        <h3>${escapeHtml(o.id.slice(0, 8))} · <span class="status ${escapeHtml(o.status.toLowerCase())}">${escapeHtml(o.status)}</span></h3>
+        <p>${escapeHtml(dateTime(o.createdAt))} · ${lines}</p>
         <p>Subtotal ${money(o.subtotal)} − discount ${money(o.discount)} + shipping ${money(o.shippingFee)} = <strong>${money(o.total)}</strong></p>
         ${o.refundDue > 0 ? `<p>Refund due: ${money(o.refundDue)}</p>` : ""}
-        ${canPay ? `<button data-pay="${o.id}">Pay</button>` : ""}
-        ${canCancel ? `<button data-cancel="${o.id}">Cancel</button>` : ""}
+        ${canPay ? `<button data-pay="${escapeHtml(o.id)}">Pay</button>` : ""}
+        ${canCancel ? `<button data-cancel="${escapeHtml(o.id)}">Cancel</button>` : ""}
       </article>`;
     })
     .join("");
@@ -142,7 +142,11 @@ el<HTMLFormElement>("checkout").addEventListener("submit", async (event) => {
       lines: cart.items.map((l) => ({ sku: l.product.sku, quantity: l.quantity })),
       discountCode: discountEl.value.trim() || null,
     });
-    localStorage.setItem(EMAIL_KEY, order.customerEmail);
+    try {
+      localStorage.setItem(EMAIL_KEY, order.customerEmail);
+    } catch {
+      /* ignore storage errors */
+    }
     cart.clear();
     discountEl.value = "";
     renderCart();

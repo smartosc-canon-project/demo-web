@@ -55,7 +55,10 @@ export class ApiError extends Error {
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
+    headers: {
+      ...(init?.body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...init?.headers,
+    },
   });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
@@ -72,6 +75,8 @@ export const listOrders = (email: string) =>
 export const createOrder = (order: NewOrder) =>
   request<Order>(`${ORDERS_API}/api/orders`, { method: "POST", body: JSON.stringify(order) });
 
-export const payOrder = (id: string) => request<Order>(`${ORDERS_API}/api/orders/${id}/pay`, { method: "POST" });
+export const payOrder = (id: string) =>
+  request<Order>(`${ORDERS_API}/api/orders/${encodeURIComponent(id)}/pay`, { method: "POST" });
 
-export const cancelOrder = (id: string) => request<Order>(`${ORDERS_API}/api/orders/${id}/cancel`, { method: "POST" });
+export const cancelOrder = (id: string) =>
+  request<Order>(`${ORDERS_API}/api/orders/${encodeURIComponent(id)}/cancel`, { method: "POST" });

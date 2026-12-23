@@ -64,6 +64,10 @@ export class Cart {
   }
 
   private save(): void {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.items));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.items));
+    } catch {
+      /* ignore storage errors */
+    }
   }
 }
