@@ -1,10 +1,11 @@
 ---
 title: "Storefront Web Solution Overview"
 repo: "demo-web"
-status: "draft"
+status: "approved"
+reviewed_by: "khanhpc@smartosc.com"
 owner: "dev-lead@shoplite.local"
 template: "dev/solution-overview@1.0.0"
-source_hash: "sha256:v1:2525c950bd2d018ef047b70c0dc0fb30fa47b9dc2f32ed79a1b470eb1238c559"
+source_hash: "sha256:v1:9c7ebb18a35d22ad28c28bbda399a76d75ac7be094b30372b83599582ede6baa"
 sources:
   - ".env.example:1"
   - ".env.example:2"
@@ -18,12 +19,13 @@ sources:
   - "src/api.ts:2"
   - "src/api.ts:55"
   - "src/api.ts:56"
-  - "src/api.ts:58"
-  - "src/api.ts:62"
-  - "src/api.ts:67"
+  - "src/api.ts:59"
+  - "src/api.ts:65"
   - "src/api.ts:70"
+  - "src/api.ts:72"
   - "src/api.ts:75"
-  - "src/api.ts:77"
+  - "src/api.ts:78"
+  - "src/api.ts:81"
   - "src/cart.ts:14"
   - "src/cart.ts:20"
   - "src/cart.ts:67"
@@ -34,7 +36,12 @@ sources:
   - "src/main.ts:20"
   - "src/main.ts:24"
   - "src/main.ts:34"
+  - "src/main.ts:36"
+  - "src/main.ts:50"
   - "src/main.ts:72"
+  - "src/main.ts:73"
+  - "src/main.ts:76"
+  - "src/main.ts:77"
   - "src/main.ts:145"
   - "src/style.css:1"
   - "tsconfig.json:3"
@@ -83,7 +90,7 @@ flowchart TD
 
 ## Security & Cross-Cutting Concerns
 - **Configuration**: Backend base URLs are read from Vite build-time environment variables `VITE_INVENTORY_API` (default `http://localhost:4001`, `src/api.ts:1`) and `VITE_ORDERS_API` (default `http://localhost:5080`, `src/api.ts:2`), documented in `.env.example` (`.env.example:1`, `.env.example:2`).
-- **XSS & Encoding**: `escapeHtml` (`src/format.ts:7`) escapes `[&<>"']` to numeric character references and is applied to product names (`src/main.ts:34`), SKUs, and order line names before `innerHTML` rendering; `#message` updates safely via `textContent` (`src/main.ts:20`). However, `o.id`, `o.status`, and `dateTime(o.createdAt)` are interpolated into order card HTML without `escapeHtml` (`src/main.ts:72`), and `payOrder`/`cancelOrder` interpolate `id` directly into URL paths without `encodeURIComponent` (`src/api.ts:75`, `src/api.ts:77`), unlike `listOrders` (`src/api.ts:70`).
-- **Error Handling**: `request<T>` (`src/api.ts:55`) parses non-2xx JSON bodies into `ApiError(message, code, status)`, defaulting `message` to `"Request failed ({status})"` and `code` to `"UNKNOWN"` (`src/api.ts:62`) — notably triggered when `demo-inventory` returns `{ code, skus }` without a `message` field. `describe(err)` (`src/main.ts:24`) surfaces `ApiError` as `"{message} ({code})"` and non-API/network errors as `"Could not reach the server. Are orders-api and inventory-service running?"` via `showMessage(text, true)` (`src/main.ts:19`). `Cart` wraps `localStorage.getItem`/`JSON.parse` in `try/catch` (`src/cart.ts:20`) to drop corrupt data, while `Cart.save()` (`src/cart.ts:67`) and `localStorage.setItem(EMAIL_KEY, ...)` (`src/main.ts:145`) do not catch storage quota or privacy-mode exceptions.
-- **HTTP & CORS**: `request<T>` attaches `Content-Type: application/json` to every request including `GET` calls (`src/api.ts:58`), relying on CORS headers from `demo-inventory` and `demo-api`.
-- **Authentication, Privacy & Testing Gaps**: No authentication tokens, user sessions, or payment credentials exist; only the cart snapshot (`shoplite.cart`) and last customer email (`shoplite.email`, `src/main.ts:15`) are stored locally, and order lookup relies solely on email (`src/api.ts:70`). No automated test runner or client-side telemetry is currently configured in `package.json` (`package.json:7`).
+- **XSS & Encoding**: `escapeHtml` (`src/format.ts:7`) escapes `[&<>"']` to numeric character references and is consistently applied to all dynamic strings interpolated into `innerHTML`: product names and SKUs (`src/main.ts:34`, `src/main.ts:36`), cart item names and SKUs (`src/main.ts:50`), and order card fields including 8-character `short_id`, status class/label, creation timestamp, line item names, and `data-pay`/`data-cancel` attributes (`src/main.ts:72`, `src/main.ts:73`, `src/main.ts:76`, `src/main.ts:77`). `#message` updates safely via `textContent` (`src/main.ts:20`), and `listOrders`, `payOrder`, and `cancelOrder` all encode dynamic query and path parameters via `encodeURIComponent` (`src/api.ts:72`, `src/api.ts:78`, `src/api.ts:81`).
+- **Error Handling**: `request<T>` (`src/api.ts:55`) parses non-2xx JSON bodies into `ApiError(message, code, status)`, defaulting `message` to `"Request failed ({status})"` and `code` to `"UNKNOWN"` (`src/api.ts:65`) — notably triggered when `demo-inventory` returns `{ code, skus }` without a `message` field. `describe(err)` (`src/main.ts:24`) surfaces `ApiError` as `"{message} ({code})"` and non-API/network errors as `"Could not reach the server. Are orders-api and inventory-service running?"` via `showMessage(text, true)` (`src/main.ts:19`). Both `Cart` initialization (`src/cart.ts:20`) and `localStorage.setItem` writes in `Cart.save()` (`src/cart.ts:67`) and checkout email persistence (`src/main.ts:145`) are wrapped in `try/catch` guards so corrupt saved carts or storage quota/privacy-mode errors do not break the UI.
+- **HTTP & CORS**: `request<T>` only attaches `Content-Type: application/json` when `init?.body !== undefined` (`src/api.ts:59`), avoiding redundant content-type headers on `GET` and bodyless `POST` requests while relying on CORS headers from `demo-inventory` and `demo-api`.
+- **Authentication, Privacy & Testing Gaps**: No authentication tokens, user sessions, or payment credentials exist; only the cart snapshot (`shoplite.cart`) and last customer email (`shoplite.email`, `src/main.ts:15`) are stored locally, and order lookup relies solely on email (`src/api.ts:72`). No automated test runner or client-side telemetry is currently configured in `package.json` (`package.json:7`).

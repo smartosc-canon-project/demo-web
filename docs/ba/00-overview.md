@@ -1,6 +1,7 @@
 ---
 title: "ShopLite Platform Overview"
-status: "draft"
+status: "approved"
+reviewed_by: "khanhpc@smartosc.com"
 owner: "ba-lead@shoplite.local"
 template: "ba/req-overview@1.0.0"
 ---
@@ -8,12 +9,12 @@ template: "ba/req-overview@1.0.0"
 # ShopLite Platform Overview
 
 ## 1. Document Purpose
-This document provides business analysts, engineers, QA reviewers, and stakeholders with a shared functional overview of the ShopLite e-commerce platform. It defines the authoritative business glossary, service boundaries across all four repositories, actor characteristics, functional decomposition, end-to-end customer journey, and order lifecycle states. Detailed business rules, acceptance criteria, and screen specifications live in each feature specification document (such as `2.1-persistent-shopping-cart.md` and `3.3-order-payment.md`), while service-level technical architecture lives in each repository's `docs/dev/overview.md`.
+This document provides business analysts, engineers, QA reviewers, and stakeholders with a shared functional overview of the ShopLite e-commerce platform. It defines the authoritative business glossary, service boundaries across all four repositories, actor characteristics, functional decomposition, end-to-end customer journey, and order lifecycle states. Detailed business rules, acceptance criteria, and screen specifications live in each feature specification document (`docs/ba/1.1-product-catalog-browsing.md` through `docs/ba/3.4-order-cancellation-and-refunds.md`), while service-level technical architecture and module details live in `docs/dev/`.
 
 ## 2. Project Background & Scope
 ShopLite is a four-application e-commerce suite operating exclusively in Vietnamese Dong (`VND`) for an apparel and accessories storefront. Customers browse active products and live stock status in `demo-web` (`storefront-web`), assemble a persistent browser shopping cart with mirrored line and quantity limits, optionally enter promotional discount codes (`SAVE10` or `VIP20`), place orders with atomic stock reservation through `demo-api` (`orders-api`) and `demo-inventory` (`inventory-service`), pay within a 30-minute window, or cancel eligible orders with automatic stock release and refund tracking. In the background, `demo-worker` (`notify-worker`) polls `demo-api` every 15 seconds to expire overdue unpaid orders and append customer status emails to a local UTF-8 JSONL outbox.
 
-**Scope boundaries and current limitations:** ShopLite is strictly VND-only (multi-currency pricing is out of scope). There is no customer login or authentication flow; order history is queried by customer email address. Both `demo-api` and `demo-inventory` currently use volatile in-memory storage (durable relational database persistence, feature `5.2`, is in progress). Customer emails are appended to a local `outbox.jsonl` file rather than sent via SMTP (feature `4.3` is planned), and catalog products are seeded in code without an admin CRUD API (feature `1.4` is planned).
+Scope boundaries and current limitations: ShopLite is strictly VND-only (multi-currency pricing is out of scope). There is no customer login or authentication flow; order history is queried by customer email address. Both `demo-api` and `demo-inventory` currently use volatile in-memory storage (durable relational database persistence, feature `5.2`, is in progress). Customer emails are appended to a local `outbox.jsonl` file rather than sent via SMTP (feature `4.3` is planned), and catalog products are seeded in code without an admin CRUD API (feature `1.4` is planned).
 
 ## 3. Glossary
 | Term | Definition | Context / Aliases |
