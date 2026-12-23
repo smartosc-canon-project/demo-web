@@ -1,4 +1,4 @@
-const INVENTORY_API = import.meta.env.VITE_INVENTORY_API ?? "http://localhost:4001";
+const INVENTORY_API = import.meta.env.VITE_INVENTORY_API ?? "http://localhost:4002";
 const ORDERS_API = import.meta.env.VITE_ORDERS_API ?? "http://localhost:5080";
 
 export interface Product {

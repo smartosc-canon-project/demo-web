@@ -80,7 +80,7 @@ flowchart TD
 ## Configuration
 | Variable | Default | Description |
 | --- | --- | --- |
-| `VITE_INVENTORY_API` | `http://localhost:4001` | Base URL for `demo-inventory` (`inventory-service`), read via `import.meta.env.VITE_INVENTORY_API` (`src/api.ts:1`) and documented in `.env.example:1` |
+| `VITE_INVENTORY_API` | `http://localhost:4002` | Base URL for `demo-inventory` (`inventory-service`), read via `import.meta.env.VITE_INVENTORY_API` (`src/api.ts:1`) and documented in `.env.example:1` |
 | `VITE_ORDERS_API` | `http://localhost:5080` | Base URL for `demo-api` (`orders-api`), read via `import.meta.env.VITE_ORDERS_API` (`src/api.ts:2`) and documented in `.env.example:2` |
 
 ## Errors & exceptions
